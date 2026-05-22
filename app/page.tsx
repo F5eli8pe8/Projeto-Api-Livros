@@ -1,6 +1,5 @@
 "use client"
 import { useState } from "react"
-import "./globals.css"
 
 export default function Home() {
   const [query, setQuery] = useState("")
@@ -13,9 +12,9 @@ export default function Home() {
     setBooks([])
 
     try {
-      const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}`)
+      const res = await fetch(`/api/books?q=${encodeURIComponent(query)}`)
       const data = await res.json()
-      setBooks(data.items || [])
+      setBooks(data.books || [])
     } catch (error) {
       console.error("Erro ao buscar livros:", error)
     } finally {
@@ -31,6 +30,7 @@ export default function Home() {
         <input
           value={query}
           onChange={e => setQuery(e.target.value)}
+          onKeyDown={e => e.key === "Enter" && searchBooks()}
           placeholder="Digite o nome do livro..."
         />
         <button onClick={searchBooks}>Buscar</button>
@@ -39,23 +39,20 @@ export default function Home() {
       {loading && <p>Carregando...</p>}
 
       <div className="book-list">
-        {books.map(book => {
-          const info = book.volumeInfo
-          return (
-            <div key={book.id} className="book-card">
-              {info.imageLinks?.thumbnail && (
-                <img src={info.imageLinks.thumbnail} alt={info.title} />
-              )}
-              <h3>{info.title}</h3>
-              <p>{info.authors?.join(", ")}</p>
-              {info.infoLink && (
-                <a href={info.infoLink} target="_blank" rel="noopener noreferrer">
-                  Ver mais
-                </a>
-              )}
-            </div>
-          )
-        })}
+        {books.map(book => (
+          <div key={book.id} className="book-card">
+            {book.thumbnail && (
+              <img src={book.thumbnail} alt={book.title} />
+            )}
+            <h3>{book.title}</h3>
+            <p>{book.authors?.join(", ")}</p>
+            {book.infoLink && (
+              <a href={book.infoLink} target="_blank" rel="noopener noreferrer">
+                Ver mais
+              </a>
+            )}
+          </div>
+        ))}
       </div>
     </main>
   )

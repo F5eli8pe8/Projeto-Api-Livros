@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server"
 
-// Esta função será chamada quando o frontend fizer uma requisição GET para /api/books?q=alguma-coisa
 export async function GET(request: Request) {
-  //Aqui extraímos o parâmetro de busca 'q' da URL
   const { searchParams } = new URL(request.url)
   const query = searchParams.get("q")
 
@@ -11,11 +9,14 @@ export async function GET(request: Request) {
   }
 
   try {
-    // Montamos a URL da API do Google Books
-
-    const apiUrl = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}`
+    const apiKey = process.env.GOOGLE_BOOKS_API_KEY
+    const apiUrl = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&key=${apiKey}`
     const res = await fetch(apiUrl)
     const data = await res.json()
+
+    // Log para debug
+    console.log("Status Google:", res.status)
+    console.log("Total itens:", data.totalItems)
 
     const books = (data.items || []).map((item: any) => ({
       id: item.id,
